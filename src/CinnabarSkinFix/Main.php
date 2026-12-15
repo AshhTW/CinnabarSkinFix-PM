@@ -32,7 +32,7 @@ final class Main extends PluginBase implements Listener{
 
 		foreach($event->getPackets() as $packet){
 			if($packet instanceof PlayerListPacket){
-				foreach($packet->entries as $entry){
+				foreach($packet->getEntries() as $entry){
 					if($entry->type === PlayerListPacket::TYPE_ADD){
 						$this->preserveSourceTrustFlag($entry->uuid, $entry->skinData);
 					}
@@ -50,7 +50,11 @@ final class Main extends PluginBase implements Listener{
 			return;
 		}
 		if(($source->getPlayerInfo()->getExtraData()["TrustedSkin"] ?? null) === false){
-			$skin->setVerified(false);
+			if(method_exists($skin, "setVerified")){
+				$skin->setVerified(false);
+			}elseif(method_exists($skin, "setTrustedSkinFlag")){
+				$skin->setTrustedSkinFlag(SkinData::TRUSTED_SKIN_FALSE);
+			}
 		}
 	}
 
