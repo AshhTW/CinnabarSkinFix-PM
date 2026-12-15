@@ -19,6 +19,17 @@ final class Main extends PluginBase implements Listener{
 	}
 
 	public function onDataPacketSend(DataPacketSendEvent $event) : void{
+		$protocolConstant = ProtocolInfo::class . "::PROTOCOL_1_21_0";
+		$targets = $event->getTargets();
+		if(!defined($protocolConstant) || count($targets) === 0){
+			return;
+		}
+		$minimumProtocol = constant($protocolConstant);
+		$target = reset($targets);
+		if($target === false || $target->getProtocolId() >= $minimumProtocol){
+			return;
+		}
+
 		foreach($event->getPackets() as $packet){
 			if($packet instanceof PlayerListPacket){
 				foreach($packet->entries as $entry){
@@ -30,7 +41,6 @@ final class Main extends PluginBase implements Listener{
 				$this->preserveSourceTrustFlag($packet->uuid, $packet->skin);
 			}
 		}
-
 	}
 
 	private function preserveSourceTrustFlag(UuidInterface $uuid, SkinData $skin) : void{
